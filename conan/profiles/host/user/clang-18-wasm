@@ -1,0 +1,26 @@
+[settings]
+os=Emscripten
+arch=wasm
+compiler=clang
+compiler.version=18
+compiler.cppstd=20
+*:build_type=Release
+&:build_type=Release
+
+[options]
+*:shared=False
+&:shared=False
+
+[conf]
+tools.cmake.cmaketoolchain:generator=Ninja
+tools.cmake.cmake_layout:build_folder_vars=["const.clang-18"]
+&:tools.build:cxxflags=["-Werror", "-Wall"]
+; &:tools.build:cxxflags=["-Wl,--no-undefined"]
+; &:tools.build:exelinkflags=["-Wl,--as-needed " "-Wl,--no-undefined"]
+; &:tools.build:sharedlinkflags=["-Wl,--as-needed " "-Wl,--no-undefined"]
+; &:tools.build:sharedlinkflags=["-Wl,--no-undefined"]
+
+[tool_requires]
+cmake/3.30.0
+ninja/1.12.0
+emsdk/3.1.20

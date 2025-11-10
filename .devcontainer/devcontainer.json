@@ -1,0 +1,84 @@
+{
+	"name": "C++",
+	"build": {
+		"dockerfile": "Dockerfile"
+	},
+	"workspaceFolder": "/workspaces/wasm_test",
+	"mounts": [
+		{
+			"source": "mandos-zsh_history-volume",
+			"target": "/commandhistory",
+			"type": "volume"
+		},
+		{
+			"source": "mandos-conan2-volume",
+			"target": "/conan2",
+			"type": "volume"
+		}
+	],
+	"postCreateCommand": {
+		"Fix commandhistory permission": "sudo chown -R $(whoami): /commandhistory",
+		"Fix conan2 permission": "sudo chown -R $(whoami): /conan2"
+	},
+	// "postStartCommand": ". ./$HOME/.venv/bin/activate",
+	// Features to add to the dev container. More info: https://containers.dev/features.
+	"features": {
+		"ghcr.io/devcontainers/features/nvidia-cuda:1": {
+			"cudaVersion": "12.5",
+			"installToolkit": true
+		},
+		"ghcr.io/devcontainers/features/desktop-lite:1": {}
+	},
+	"forwardPorts": [
+		6080,
+		5901
+	],
+	"portsAttributes": {
+		"6080": {
+			"label": "desktop"
+		},
+		"5901": {
+			"label": "vnc"
+		}
+	},
+	"runArgs": [
+		"--init",
+		"--gpus",
+		"all"
+	],
+	// Configure tool-specific properties.
+	"customizations": {
+		// Configure properties specific to VS Code.
+		"vscode": {
+			// Add the IDs of extensions you want installed when the container is created.
+			"extensions": [
+				"llvm-vs-code-extensions.vscode-clangd",
+				"mhutchie.git-graph",
+				"ms-vscode.cmake-tools",
+				"xaver.clang-format",
+				"cheshirekow.cmake-format",
+				"bbenoist.Doxygen",
+				"ms-toolsai.datawrangler",
+				"twxs.cmake",
+				"ms-vscode.cpptools-themes",
+				"ms-python.python",
+				"ms-toolsai.jupyter",
+				"h5web.vscode-h5web",
+				"vscodevim.vim",
+				"cschlosser.doxdocgen",
+				"vadimcn.vscode-lldb",
+				"Gruntfuggly.todo-tree"
+			],
+			"settings": {
+				"terminal.integrated.defaultProfile.linux": "zsh",
+				"terminal.integrated.profiles.linux": {
+					"zsh": {
+						"path": "/bin/zsh"
+					}
+				}
+			}
+		}
+	},
+	// Container doesn't have a run command, so it closes automatically. Override the run command
+	"overrideCommand": true
+}

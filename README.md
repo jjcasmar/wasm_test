@@ -1,0 +1,1 @@
+A very small example to show how to compile a gtest into wasm

@@ -1,0 +1,119 @@
+{
+    "folders": [
+        {
+            "path": "."
+        }
+    ],
+    "settings": {
+        "cmake.copyCompileCommands": "${workspaceFolder}/compile_commands.json",
+        "clangd.path": "/usr/bin/clangd-18",
+        "editor.formatOnSave": true,
+        "editor.renderWhitespace": "all",
+        "clang-format.executable": "/home/dev/.local/bin/clang-format"
+    },
+    "extensions": {
+        "recommendations": [
+            "llvm-vs-code-extensions.vscode-clangd"
+        ]
+    },
+    "launch": {
+        "version": "0.2.0",
+        "configurations": [
+            {
+                "name": "pymandos2",
+                "type": "lldb",
+                "request": "attach",
+                "pid": "${command:pickMyProcess}",
+            },
+            {
+                "name": "pymandos jupyter",
+                "type": "cppdbg",
+                "request": "launch",
+                "cwd": "${workspaceFolder}",
+                "program": "${workspaceFolder}/.venv/bin/jupyter-notebook",
+                "args": [
+                    "-m jupyter notebook"
+                ]
+                // "env": {
+                //     "PYTHONPATH": "${command:cmake.buildDirectory}"
+                // },
+                // "envFile": "${command:cmake.buildDirectory}/generators/conanrun.env",
+                // "preLaunchTask": "source venv",
+                // "terminal": "console"
+            },
+            {
+                "name": "pymandos",
+                "type": "lldb",
+                "request": "launch",
+                "cwd": "${workspaceFolder}/examples/python/CollisionMeshes",
+                "program": "/usr/bin/python3",
+                "args": [
+                    "${workspaceFolder}/examples/python/CollisionMeshes/collisions.py"
+                ],
+                "env": {
+                    "PYTHONPATH": "${command:cmake.buildDirectory}"
+                },
+                "envFile": "${command:cmake.buildDirectory}/generators/conanrun.env",
+                "preLaunchTask": "conan envfile"
+            },
+            {
+                "name": "(ctest) Launch",
+                "type": "lldb",
+                "request": "launch",
+                // Resolved by CMake Tools:
+                "program": "${command:cmake.launchTargetPath}",
+                "args": [],
+                "cwd": "${workspaceFolder}",
+                "envFile": "${command:cmake.buildDirectory}/generators/conanrun.env",
+                "preLaunchTask": "conan envfile"
+            }
+        ]
+    },
+    "tasks": {
+        "version": "2.0.0",
+        "tasks": [
+            {
+                "label": "source venv",
+                "type": "shell",
+                "command": "source ${workspaceFolder}/.venv/bin/activate",
+                "group": "build",
+            },
+            {
+                "label": "conan envfile",
+                "type": "shell",
+                "command": "conanrunsh=${command:cmake.buildDirectory}/generators/conanrun.sh; conanrunenv=${command:cmake.buildDirectory}/generators/conanrun.env; if [ -f $conanrunsh ]; then grep \"^export \" $(cat $conanrunsh | cut -d \"\\\"\" -f2) | cut -c 8- > $conanrunenv; else echo -n \"\" > $conanrunenv; fi",
+                "group": "build",
+                "presentation": {
+                    "reveal": "silent",
+                    "panel": "shared"
+                }
+            },
+            {
+                "label": "conan install",
+                "type": "shell",
+                "command": "conan",
+                "args": [
+                    "install",
+                    "\"${workspaceFolder}\"",
+                    "-b",
+                    "missing",
+                    // build context
+                    "-pr:b",
+                    "conan/profiles/build/linux",
+                    "-s:b",
+                    "build_type=Release",
+                    // Host context
+                    "-pr:h",
+                    "conan/profiles/host/user/clang-18-wasm",
+                    "-s:h",
+                    "build_type=Release"
+                ],
+                "group": "build",
+                "presentation": {
+                    "reveal": "always",
+                    "panel": "shared"
+                }
+            }
+        ]
+    }
+}
